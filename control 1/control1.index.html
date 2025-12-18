@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Responder al Holograma</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="celular.css">
+</head>
+<body>
+
+<section class="holograma-section">
+  <h2>📱 Responder desde el celular</h2>
+
+  <div class="holograma-container">
+    <div class="pregunta-box">
+      <strong>Pregunta recibida:</strong>
+      <p id="preguntaTexto">Esperando pregunta...</p>
+    </div>
+
+    <textarea
+      id="respuestaInput"
+      placeholder="Escribe aquí tu respuesta..."
+      rows="4"
+    ></textarea>
+
+    <button onclick="enviarRespuesta()">Enviar respuesta</button>
+  </div>
+</section>
+
+<!-- 🔥 Firebase + JavaScript -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
+
+  // 🔹 Configuración Firebase (LA MISMA QUE EN LA PC)
+  const firebaseConfig = {
+    apiKey: "AIzaSyDyiRgrLL5zE2fxq19dDSNouTxBO0VHl_0",
+    authDomain: "holograma-mama2.firebaseapp.com",
+    databaseURL: "https://holograma-mama2-default-rtdb.firebaseio.com",
+    projectId: "holograma-mama2",
+    storageBucket: "holograma-mama2.firebasestorage.app",
+    messagingSenderId: "1078673943988",
+    appId: "1:1078673943988:web:31199eeb041fb7130696e1"
+  };
+
+  // 🔹 Inicializar Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // 🔹 Escuchar pregunta (desde la PC)
+  onValue(ref(db, "holograma/pregunta"), (snapshot) => {
+    const pregunta = snapshot.val();
+    if (pregunta) {
+      document.getElementById("preguntaTexto").textContent = pregunta;
+    }
+  });
+
+  // 🔹 Enviar respuesta (desde el celular)
+  window.enviarRespuesta = function () {
+    const input = document.getElementById("respuestaInput");
+    const respuesta = input.value.trim();
+    if (!respuesta) return;
+
+    set(ref(db, "holograma/respuesta"), respuesta);
+    input.value = "";
+  };
+</script>
+
+</body>
+</html>
